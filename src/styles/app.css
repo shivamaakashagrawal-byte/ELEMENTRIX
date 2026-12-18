@@ -198,3 +198,9 @@ nav{bottom:12px;gap:7px;align-items:center}
 .focus-index{align-self:start;padding-top:3px;color:#7f8cad;font:700 8px Unbounded,sans-serif;white-space:nowrap;}
 @media(max-width:620px){.element-focus{width:100%;margin-top:20px;grid-template-columns:36px minmax(0,1fr) auto;padding:11px;gap:10px}.focus-glyph{width:35px;height:35px}.element-focus p{font-size:8px}}
 @media(prefers-reduced-motion:reduce){.home-v2 .hero-art .orbit-element,.element-focus{transition:none!important}}
+
+/* Runtime graphics presets and high-resolution render controls. */
+.graphics-control{display:flex;align-items:center;gap:7px;padding:5px 8px;border:1px solid #a995ff55;border-radius:10px;background:#111426dd;color:#d9d1ff;font-size:10px;letter-spacing:.08em}
+.graphics-control select{max-width:142px;padding:7px 9px;border:1px solid #8877c966;border-radius:7px;background:#171b31;color:#f3f0ff;font-family:inherit;font-size:11px;font-weight:600;outline:none}
+.graphics-control select:focus-visible{outline:2px solid #b9a5ff;outline-offset:2px}
+@media(max-width:700px){.graphics-control{font-size:9px}.graphics-control select{max-width:118px}}

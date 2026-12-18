@@ -6,6 +6,7 @@ const GLYPHS = { fire: '♨', water: '◉', bolt: 'ϟ', earth: '⬡', nature: '�
 
 export default function Home({ onEnter }) {
   const [mode, setMode] = useState('two');
+  const [activeElement, setActiveElement] = useState('fire');
 
   return (
     <main className="home home-v2">
@@ -43,6 +44,11 @@ export default function Home({ onEnter }) {
               <span><b>21</b> FUSIONS</span><i />
               <span><b>02</b> PLAY MODES</span>
             </div>
+            <div className="element-focus" style={{ '--focus': ELEMENTS[activeElement].color }} aria-live="polite">
+              <span className="focus-glyph">{GLYPHS[activeElement]}</span>
+              <div><small>ELEMENT SELECTED</small><strong>{ELEMENTS[activeElement].name}</strong><p>{ELEMENTS[activeElement].sign} <span>·</span> {ELEMENTS[activeElement].how}</p></div>
+              <span className="focus-index">0{ELEMENT_ORDER.indexOf(activeElement)+1} / 06</span>
+            </div>
           </div>
           <div className="hero-art" aria-label="Six elemental energy forms surrounding a glowing central core">
             <div className="hero-orbit orbit-outer" />
@@ -50,11 +56,11 @@ export default function Home({ onEnter }) {
             <div className="hero-orbit orbit-inner" />
             <div className="hero-core"><span>✦</span><small>ELEMENT<br />ENGINE</small></div>
             {ELEMENT_ORDER.map((key, i) => (
-              <div className={`orbit-element orbit-element-${key}`} key={key} style={{ '--c': ELEMENTS[key].color, '--i': i }}>
+              <button type="button" className={`orbit-element orbit-element-${key} ${activeElement === key ? 'is-active' : ''}`} key={key} style={{ '--c': ELEMENTS[key].color, '--i': i }} onClick={() => setActiveElement(key)} aria-label={`Explore ${ELEMENTS[key].name}`} aria-pressed={activeElement === key}>
                 <span>{GLYPHS[key]}</span>
-              </div>
+              </button>
             ))}
-            <div className="hero-art-caption"><i /> SIX FORCES · ONE CREATOR</div>
+            <div className="hero-art-caption"><i /> SELECT AN ORBITING ELEMENT</div>
           </div>
         </section>
 

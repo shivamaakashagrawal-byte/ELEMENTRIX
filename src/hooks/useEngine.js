@@ -1,7 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { FilesetResolver, HandLandmarker } from '@mediapipe/tasks-vision';
-import { createScene } from '../effects/scene.js';
-import { createSound } from '../effects/sound.js';
 import { classify, stabilize, isPinching, measure, defaultCal } from '../utils/gestures.js';
 import { ELEMENTS } from '../utils/elements.js';
 
@@ -14,7 +11,7 @@ const fail = e => ({
   NotReadableError: 'The camera is busy. Close other apps using it, then try again.',
 }[e.name] || `Could not start: ${e.message}`);
 
-export function useEngine({ videoRef, fxRef, overlayRef, settings, deviceId }) {
+export function useEngine({ videoRef, fxRef, overlayRef, settings, deviceId, retryToken = 0 }) {
   const [status, setStatus] = useState('Starting camera…');
   const [error, setError] = useState('');
   const [hud, setHud] = useState({ hands: [null, null, null, null], fps: 0, merged: false, arenaScore: 0, arenaCombo: 0 });
@@ -48,15 +45,20 @@ export function useEngine({ videoRef, fxRef, overlayRef, settings, deviceId }) {
       if (dead) return;
       setDevices(all.filter(d => d.kind === 'videoinput'));
       setStatus('Loading hand tracking…');
-      const files = await FilesetResolver.forVisionTasks(WASM);
-      const make = delegate => HandLandmarker.createFromOptions(files, {
+      const [vision, sceneModule, soundModule] = await Promise.all([
+        import('@mediapipe/tasks-vision'),
+        import('../effects/scene.js'),
+        import('../effects/sound.js'),
+      ]);
+      const files = await vision.FilesetResolver.forVisionTasks(WASM);
+      const make = delegate => vision.HandLandmarker.createFromOptions(files, {
         baseOptions: { modelAssetPath: MODEL, delegate }, runningMode: 'VIDEO', numHands: settings.current.handMode === 'four' ? 4 : 2,
       });
       const made = await make('GPU').catch(() => make('CPU'));
       if (dead) return made.close();
       landmarker = made;
-      scene = createScene(fxRef.current, settings.current.handMode === 'four' ? 4 : 2);
-      sound = createSound();
+      scene = sceneModule.createScene(fxRef.current, settings.current.handMode === 'four' ? 4 : 2);
+      sound = soundModule.createSound();
       setStatus('');
       loop(performance.now());
     }
@@ -502,7 +504,7 @@ export function useEngine({ videoRef, fxRef, overlayRef, settings, deviceId }) {
 
     start().catch(e => { if (!dead) { stop(); setError(fail(e)); } });
     return () => { dead = true; document.removeEventListener('pointerdown', unlockAudio); document.removeEventListener('keydown', unlockAudio); stop(); };
-  }, [deviceId]);
+  }, [deviceId, retryToken]);
 
   const recalibrate = () => (calibration.current = { until: performance.now() + 3000, samples: [] });
   const resetCal = () => (cal.current = { ...defaultCal });

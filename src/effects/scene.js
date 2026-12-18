@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { getRenderScale } from '../utils/graphics.js';
 
 const N = 650; // Default particle capacity; hand and fusion pools use mode-specific budgets.
 const rnd = (a = 1, b = -a) => b + Math.random() * (a - b);
@@ -71,7 +72,7 @@ export function createScene(container, maxHands = 2) {
   camera.position.z = 1000;
   scene.add(new THREE.AmbientLight(0xffffff, 0.92));
   const sun = new THREE.DirectionalLight(0xffe0b0, 2.15); sun.position.set(-1, -1, 1); scene.add(sun);
-  const ratio = Math.min(window.devicePixelRatio || 1, 1.2);
+  let ratio = 1;
   const rockGeo = new THREE.DodecahedronGeometry(1, 0);
   const rockMat = new THREE.MeshStandardMaterial({ color: '#8d6a48', flatShading: true, roughness: 1, side: THREE.DoubleSide });
   const orbGeo = new THREE.SphereGeometry(1, 40, 30);
@@ -372,11 +373,13 @@ export function createScene(container, maxHands = 2) {
   }
 
   return {
-    resize(w, h, low) {
+    resize(w, h, low, graphics = 'high') {
+      ratio = getRenderScale(w, h, graphics, window.devicePixelRatio || 1);
       renderer.setPixelRatio(ratio);
       slots.concat({ fx: combo }).forEach(s => (s.fx.points.material.uniforms.ratio.value = ratio));
       renderer.setSize(w, h);
       camera.right = w; camera.bottom = h; camera.updateProjectionMatrix();
+      return ratio;
     },
     frame(hands, t, dt, low, projectiles = [], burst = null) {
       const quality = low ? 0.48 : Math.max(0.52, Math.min(0.88, 0.88 - Math.max(0, dt - 0.022) * 7));

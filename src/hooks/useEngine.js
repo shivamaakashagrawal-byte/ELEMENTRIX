@@ -64,7 +64,7 @@ export function useEngine({ videoRef, fxRef, overlayRef, settings, deviceId, ret
     }
 
     let last = performance.now(), videoTime = -1, lastDetectAt = 0, lastRenderAt = 0, hudAt = 0, frames = 0, size = '', mergedState = false;
-    const renderInterval = 1000 / 45;
+    const renderInterval = 1000 / 60;
     const detectInterval = settings.current.handMode === 'four' ? 1000 / 15 : 1000 / 20;
 
     function detect(now, W, H) {
@@ -427,9 +427,12 @@ export function useEngine({ videoRef, fxRef, overlayRef, settings, deviceId, ret
       raf = requestAnimationFrame(loop);
       const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000)); last = now;
       const W = overlay.clientWidth, H = overlay.clientHeight, low = settings.current.low;
-      if (size !== `${W},${H},${low}`) {
-        size = `${W},${H},${low}`;
-        overlay.width = W; overlay.height = H; scene.resize(W, H, low);
+      const graphics = settings.current.graphics || 'high';
+      if (size !== `${W},${H},${low},${graphics}`) {
+        size = `${W},${H},${low},${graphics}`;
+        const pixelRatio = scene.resize(W, H, low, graphics);
+        overlay.width = Math.round(W * pixelRatio); overlay.height = Math.round(H * pixelRatio);
+        g.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
       }
       if (video.readyState >= 2 && video.currentTime !== videoTime && now - lastDetectAt >= detectInterval) {
         lastDetectAt = now;

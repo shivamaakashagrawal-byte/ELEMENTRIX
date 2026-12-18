@@ -21,9 +21,10 @@ export default function Experience({ onExit, handMode = 'two' }) {
   const root = useRef(), videoRef = useRef(), fxRef = useRef(), overlayRef = useRef();
   const [opts, setOpts] = useState({ muted: false, low: false, skeleton: true, ability: 'charge', handMode });
   const [deviceId, setDeviceId] = useState('');
+  const [retryToken, setRetryToken] = useState(0);
   const [soundEnabled, setSoundEnabled] = useState(false);
   const settings = useRef(opts); settings.current = { ...opts, handMode };
-  const { status, error, hud, devices, recalibrate, resetCal } = useEngine({ videoRef, fxRef, overlayRef, settings, deviceId });
+  const { status, error, hud, devices, recalibrate, resetCal } = useEngine({ videoRef, fxRef, overlayRef, settings, deviceId, retryToken });
   const flip = k => setOpts(o => ({ ...o, [k]: !o[k] }));
   const setAbility = ability => setOpts(o => ({ ...o, ability }));
   const fullscreen = () => (document.fullscreenElement ? document.exitFullscreen() : root.current.requestFullscreen?.())?.catch(() => {});
@@ -36,7 +37,7 @@ export default function Experience({ onExit, handMode = 'two' }) {
       <canvas ref={overlayRef} className="layer" />
       <header><h1>ELEMENT<b>X</b></h1><span className="fps-readout">{hud.fps} FPS</span><span className="mode-label">{handMode === 'four' ? '4-HAND PRO' : '2-HAND LITE'}</span><span className="mode-label">{(opts.ability || 'charge').toUpperCase()} MODE</span><button onClick={onExit}>Exit experience</button></header>
       {(status || error) && (
-        <div className="notice" role="alert"><p>{error || status}</p>{error && <button onClick={onExit}>Back to home</button>}</div>
+        <div className="notice" role="alert"><p>{error || status}</p>{error && <div className="notice-actions"><button onClick={() => setRetryToken(value => value + 1)}>Retry camera</button><button onClick={onExit}>Back to home</button></div>}</div>
       )}
       {hud.calibrating && <div className="banner">Hold one open palm, fingers spread, toward the camera…</div>}
       {hud.merged && <div className="banner fusion-banner"><small>DUAL ELEMENT COMBINATION</small><strong>{fusionName(hud.hands)}</strong></div>}

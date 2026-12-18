@@ -19,7 +19,7 @@ const fusionName = hands => {
 
 export default function Experience({ onExit, handMode = 'two' }) {
   const root = useRef(), videoRef = useRef(), fxRef = useRef(), overlayRef = useRef();
-  const [opts, setOpts] = useState({ muted: false, low: false, skeleton: true, ability: 'charge', handMode });
+  const [opts, setOpts] = useState({ muted: false, low: false, skeleton: true, ability: 'charge', graphics: 'ultra', handMode });
   const [deviceId, setDeviceId] = useState('');
   const [retryToken, setRetryToken] = useState(0);
   const [soundEnabled, setSoundEnabled] = useState(false);
@@ -58,7 +58,14 @@ export default function Experience({ onExit, handMode = 'two' }) {
         <button onClick={recalibrate}>Recalibrate</button>
         <button onClick={resetCal}>Reset calibration</button>
         <button aria-pressed={opts.skeleton} onClick={() => flip('skeleton')}>Hand markers</button>
-        <span className="quality-label">ADAPTIVE RENDERING</span>
+        <label className="graphics-control">Graphics
+          <select value={opts.graphics} onChange={e => setOpts(o => ({ ...o, graphics: e.target.value }))} aria-label="Graphics quality">
+            <option value="ultra">Ultra · 4K target</option>
+            <option value="high">High</option>
+            <option value="balanced">Balanced</option>
+            <option value="performance">Performance</option>
+          </select>
+        </label>
         <button aria-pressed={soundEnabled} disabled={!!status || !!error} onClick={() => setSoundEnabled(true)}>{soundEnabled ? 'Sound enabled' : 'Enable sound'}</button>
         <button aria-pressed={opts.muted} onClick={() => flip('muted')}>Mute</button>
         <button onClick={fullscreen}>Fullscreen</button>
